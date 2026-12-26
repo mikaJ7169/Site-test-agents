@@ -72,7 +72,7 @@ export const missions: Mission[] = [
   {
     id: 'industrie-appro', sectorId: 'industrie', title: 'Approvisionner une zone technique',
     command: 'Livrer les composants à la cellule 4 sans traverser la zone opérateur.',
-    description: 'R1 assure la navette de composants et H1 realise le dernier geste d’assistance dans le concept.',
+    description: 'R1 assure la navette de composants et H1 réalise le dernier geste d’assistance dans le concept.',
     robots: ['r1', 'h1'], logs: makeLogs('approvisionner la cellule 4', 'R1 et H1'),
     paths: [
       { robot: 'r1', from: { x: 70, y: 238 }, to: { x: 580, y: 238 }, label: 'R1 — du magasin à la cellule 4' },
