@@ -3,7 +3,7 @@
 import { useMemo, useRef, useState, type FormEvent } from 'react';
 import { environmentIds, optionIds, pricing, calculateEstimate, formatPrice, type EnvironmentId, type OptionId } from '@/data/pricing';
 import { productIds, products, type ProductId } from '@/data/products';
-import { validateFleetInput, type Contact } from '@/lib/config';
+import { quantitiesForSelection, validateFleetInput, type Contact } from '@/lib/config';
 
 type Props = {
   initialModels: ProductId[];
@@ -27,7 +27,7 @@ export function FleetConfigurator({ initialModels, initialEnvironment, initialOp
 
   const input = { selected, quantities, environment, options, contact };
   const estimate = useMemo(() => {
-    const validQuantities = Object.fromEntries(productIds.map((id) => [id, selected.includes(id) ? Number(quantities[id]) || 0 : 0]));
+    const validQuantities = quantitiesForSelection(selected, quantities);
     try {
       return calculateEstimate({
         quantities: validQuantities,
