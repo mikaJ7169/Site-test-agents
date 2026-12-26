@@ -9,7 +9,7 @@ export function RobotIllustration({ product, className = '' }: { product: Produc
   const labels = {
     h1: ['Robot humanoïde fictif H1', 'Silhouette humanoïde géométrique transportant un colis, dessin technique sur fond nocturne.'],
     r1: ['Robot roulant fictif R1', 'Châssis roulant bas à deux roues tractant un chariot ouvert, dessin technique nocturne.'],
-    air: ['Drone fictif Robostral Air', 'Drone vu de dessus avec quatre rotors et une trajectory d’inspection jaune.']
+    air: ['Drone fictif Robostral Air', 'Drone vu de dessus avec quatre rotors et une trajectoire d’inspection jaune.']
   }[product];
 
   return (
