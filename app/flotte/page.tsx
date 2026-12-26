@@ -6,7 +6,7 @@ export const metadata: Metadata = {
   title: 'Configurer ma flotte',
   description: 'Composez une flotte fictive H1, R1 et Air, estimez son coût de démonstration et copiez ou téléchargez le récapitulatif sans envoi de données.',
   alternates: { canonical: '/flotte' },
-  openGraph: { title: 'Configurator Robostral — estimation fictive', description: 'Composez votre flotte de démonstration et exportez-la localement.', url: '/flotte' }
+  openGraph: { title: 'Configurateur Robostral — estimation fictive', description: 'Composez votre flotte de démonstration et exportez-la localement.', url: '/flotte' }
 };
 
 type Props = { searchParams: { modeles?: string | string[]; environnement?: string | string[]; options?: string | string[] } };
