@@ -12,7 +12,7 @@ test('calcule les modèles, les options flotte et la formation par robot', () =>
   });
   assert.equal(estimate.totalRobots, 3);
   assert.equal(estimate.total, 2 * 48000 + 24000 + 4900 + 3 * 1200);
-  assert.equal(estimate.lines.length, 4);
+  assert.equal(estimate.lines.length, 5);
 });
 
 test('ne facture ni modèle non sélectionné ni quantité nulle', () => {
