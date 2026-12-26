@@ -92,7 +92,6 @@ export function TechnologyFlow() {
     selectLayer(layers[nextIndex].id, true);
   }
 
-  const layer = layers.find((item) => item.id === activeLayer) ?? layers[0];
 
   return (
     <div ref={containerRef}>
