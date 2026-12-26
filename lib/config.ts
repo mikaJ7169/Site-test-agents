@@ -10,6 +10,13 @@ export type FleetFormInput = {
   contact: Contact;
 };
 
+export function quantitiesForSelection(selected: ProductId[], quantities: Record<ProductId, string>) {
+  return Object.fromEntries(productIds.map((id) => [
+    id,
+    selected.includes(id) ? Number(quantities[id]) || 0 : 0
+  ])) as Record<ProductId, number>;
+}
+
 export function validateFleetInput(input: FleetFormInput) {
   const errors: Record<string, string> = {};
   if (input.selected.length === 0) errors.models = 'Sélectionnez au moins un modèle.';
