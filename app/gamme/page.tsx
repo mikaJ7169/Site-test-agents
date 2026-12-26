@@ -17,8 +17,9 @@ type Props = { searchParams: { produit?: string | string[] } };
 
 export default function RangePage({ searchParams }: Props) {
   const raw = Array.isArray(searchParams.produit) ? searchParams.produit[0] : searchParams.produit;
-  const valid = isProductId(raw ?? null);
-  const active = valid ? raw : 'h1';
+  const parsed = raw ?? null;
+  const valid = isProductId(parsed);
+  const active = isProductId(parsed) ? parsed : 'h1';
 
   return (
     <>
