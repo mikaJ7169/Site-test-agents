@@ -20,7 +20,7 @@ export function SiteHeader() {
 
   return (
     <header className="sticky top-0 z-50 border-b border-subtle bg-night">
-      <div className="mx-auto flex min-h-18 max-w-site items-center justify-between gap-6 px-4 py-4 sm:px-6 lg:px-16">
+      <div className="mx-auto flex min-h-[72px] max-w-site items-center justify-between gap-6 px-4 py-4 sm:px-6 lg:px-16">
         <Link href="/" className="group flex min-h-11 items-center gap-3" aria-label="Robostral, accueil">
           <span className="grid h-8 w-8 grid-cols-2 gap-1" aria-hidden="true">
             <span className="bg-accent" /><span className="border border-line" />
