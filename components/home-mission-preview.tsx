@@ -14,13 +14,16 @@ export function HomeMissionPreview() {
   const [playing, setPlaying] = useState(false);
 
   useEffect(() => {
-    if (!playing || reduced) return;
+    if (reduced) {
+      setPlaying(false);
+      setStep(4);
+      return;
+    }
+    if (!playing) return;
     const timer = window.setTimeout(() => {
-      setStep((current) => {
-        const following = nextStep(current);
-        if (following === 4) setPlaying(false);
-        return following;
-      });
+      const following = nextStep(step);
+      setStep(following);
+      if (following === 4) setPlaying(false);
     }, 1200);
     return () => window.clearTimeout(timer);
   }, [playing, step, reduced]);
@@ -35,8 +38,8 @@ export function HomeMissionPreview() {
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line px-4 py-3">
         <p className="font-mono text-xs font-bold uppercase tracking-wider text-paper">Démo / préparation de commande</p>
         <div className="flex gap-2">
-          <button type="button" className="btn-quiet" onClick={() => setPlaying((value) => !value)} disabled={step === 4 && !playing}>
-            {playing ? 'Pause' : step > 0 && step < 4 ? 'Reprendre' : 'Lecture'}
+          <button type="button" className="btn-quiet" onClick={() => reduced ? setStep(4) : setPlaying((value) => !value)} disabled={!reduced && step === 4 && !playing}>
+            {reduced ? 'État final' : playing ? 'Pause' : step > 0 && step < 4 ? 'Reprendre' : 'Lecture'}
           </button>
           <button type="button" className="btn-quiet" onClick={replay}>Replay</button>
         </div>
