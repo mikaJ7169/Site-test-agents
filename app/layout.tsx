@@ -18,7 +18,7 @@ export const metadata: Metadata = {
   openGraph: {
     type: 'website', locale: 'fr_FR', url: '/', siteName: 'Robostral',
     title: 'Robostral — Trois robots. Une seule intelligence.',
-    description: 'Un concept fictif de flotte coordonnée à explorer through des missions et simulations interactives.',
+    description: 'Un concept fictif de flotte coordonnée à explorer dans des missions et simulations interactives.',
     images: [{ url: '/opengraph-image', width: 1200, height: 630, alt: 'Robostral — concept de flotte robotique H1, R1 et Air' }]
   },
   twitter: { card: 'summary_large_image', title: 'Robostral — Trois robots. Une seule intelligence.', description: 'Prototype fictif de flotte robotique, missions simulées et configurateur local.', images: ['/opengraph-image'] },
