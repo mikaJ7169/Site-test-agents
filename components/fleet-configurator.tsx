@@ -4,7 +4,6 @@ import { useMemo, useRef, useState, type FormEvent } from 'react';
 import { environmentIds, optionIds, pricing, calculateEstimate, formatPrice, type EnvironmentId, type OptionId } from '@/data/pricing';
 import { productIds, products, type ProductId } from '@/data/products';
 import { validateFleetInput, type Contact } from '@/lib/config';
-import { RobotIllustration } from '@/components/robots';
 
 type Props = {
   initialModels: ProductId[];
@@ -28,7 +27,7 @@ export function FleetConfigurator({ initialModels, initialEnvironment, initialOp
 
   const input = { selected, quantities, environment, options, contact };
   const estimate = useMemo(() => {
-    const validQuantities = Object.fromEntries(productIds.map((id) => [id, Number(quantities[id]) || 0]));
+    const validQuantities = Object.fromEntries(productIds.map((id) => [id, selected.includes(id) ? Number(quantities[id]) || 0 : 0]));
     try {
       return calculateEstimate({
         quantities: validQuantities,
@@ -38,7 +37,7 @@ export function FleetConfigurator({ initialModels, initialEnvironment, initialOp
     } catch {
       return { lines: [], totalRobots: 0, total: 0 };
     }
-  }, [quantities, environment, options]);
+  }, [selected, quantities, environment, options]);
 
   function clearError(key: string) {
     setErrors((current) => {
