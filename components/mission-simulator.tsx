@@ -2,9 +2,10 @@
 
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { useReducedMotion } from 'framer-motion';
 import { RobotMarker } from '@/components/robots';
-import { getMission, isMissionCompatible, isSectorId, missionsForSector, missionSteps, sectors, sectorIds, type SectorId } from '@/data/missions';
+import { getMission, isMissionCompatible, missionsForSector, missionSteps, sectors, sectorIds, type SectorId } from '@/data/missions';
 import { getPathCurve, nextStep, pointOnPath, progressForStep } from '@/lib/simulation';
 
 type Props = { initialSector: SectorId; initialMission: string | null; incompatibleMission: boolean };
@@ -12,7 +13,7 @@ type JournalEntry = { id: number; step: number; text: string };
 
 export function MissionSimulator({ initialSector, initialMission, incompatibleMission }: Props) {
   const router = useRouter();
-  const availableMissions = useMemo(() => missionsForSector(initialSector), [initialSector]);
+  const reduced = Boolean(useReducedMotion());
   const compatibleInitial = initialMission && isMissionCompatible(initialMission, initialSector) ? initialMission : null;
   const [sector, setSector] = useState<SectorId>(initialSector);
   const [missionId, setMissionId] = useState<string>(compatibleInitial ?? '');
@@ -27,24 +28,36 @@ export function MissionSimulator({ initialSector, initialMission, incompatibleMi
   const sectorMissions = missionsForSector(sector);
   const progress = progressForStep(step);
 
-  useEffect(() => {
-    if (!playing || !mission) return;
-    const timer = window.setTimeout(() => {
-      setStep((current) => {
-        const following = nextStep(current);
-        appendLog(following);
-        if (following === 4) setPlaying(false);
-        return following;
-      });
-    }, 1500);
-    return () => window.clearTimeout(timer);
-  }, [playing, step, mission]);
-
-  function appendLog(atStep: number) {
+  const appendLog = useCallback((atStep: number) => {
     if (!mission) return;
     journalId.current += 1;
     setJournal((entries) => [...entries, { id: journalId.current, step: atStep, text: mission.logs[atStep] }]);
-  }
+  }, [mission]);
+
+  const showFinalState = useCallback(() => {
+    if (!mission) return;
+    journalId.current = mission.logs.length;
+    setJournal(mission.logs.map((text, index) => ({ id: index + 1, step: index, text })));
+    setStep(4);
+    setStarted(true);
+    setPlaying(false);
+    setValidated(false);
+  }, [mission]);
+
+  useEffect(() => {
+    if (reduced && started && mission) showFinalState();
+  }, [reduced, started, mission, showFinalState]);
+
+  useEffect(() => {
+    if (!playing || reduced || !mission) return;
+    const timer = window.setTimeout(() => {
+      const following = nextStep(step);
+      setStep(following);
+      appendLog(following);
+      if (following === 4) setPlaying(false);
+    }, 1500);
+    return () => window.clearTimeout(timer);
+  }, [playing, step, mission, reduced, appendLog]);
 
   function updateUrl(nextSector: SectorId, nextMission: string) {
     const query = nextMission ? '?secteur=' + nextSector + '&mission=' + nextMission : '?secteur=' + nextSector;
@@ -79,15 +92,18 @@ export function MissionSimulator({ initialSector, initialMission, incompatibleMi
   function start() {
     if (!mission) return;
     resetMission();
+    if (reduced) {
+      showFinalState();
+      return;
+    }
     setStarted(true);
     setPlaying(true);
     appendLog(0);
-    setStep(0);
   }
 
   function togglePlayback() {
     if (!mission || !started) return;
-    if (step === 4) {
+    if (reduced || step === 4) {
       replay();
       return;
     }
@@ -95,14 +111,11 @@ export function MissionSimulator({ initialSector, initialMission, incompatibleMi
   }
 
   function replay() {
-    if (!mission) return;
-    resetMission();
-    setStarted(true);
-    setPlaying(true);
-    appendLog(0);
+    start();
   }
 
   function stop() {
+    if (reduced) return;
     setPlaying(false);
     if (!mission) return;
     journalId.current += 1;
@@ -123,7 +136,7 @@ export function MissionSimulator({ initialSector, initialMission, incompatibleMi
           <p className="font-mono text-xs font-bold uppercase tracking-widest text-accent">Environnement de simulation</p>
           <p className="mt-1 text-sm text-muted">Aucun robot connecté. Tous les événements sont générés localement.</p>
         </div>
-        <span className="inline-flex w-fit items-center gap-2 border border-line px-3 py-2 font-mono text-[10px] font-bold uppercase tracking-wider text-paper"><span className={'h-2 w-2 ' + (playing ? 'bg-accent' : 'bg-muted')} aria-hidden="true" />{playing ? 'Simulation en cours' : 'Simulation en pause'}</span>
+        <span className="inline-flex w-fit items-center gap-2 border border-line px-3 py-2 font-mono text-[10px] font-bold uppercase tracking-wider text-paper"><span className={'h-2 w-2 ' + (playing ? 'bg-accent' : 'bg-muted')} aria-hidden="true" />{reduced ? 'État final sans animation' : playing ? 'Simulation en cours' : 'Simulation en pause'}</span>
       </div>
 
       <div className="grid gap-6 border-b border-line p-4 sm:p-6 lg:grid-cols-2">
@@ -170,7 +183,7 @@ export function MissionSimulator({ initialSector, initialMission, incompatibleMi
                   const point = pointOnPath(path, started ? progress : 0);
                   return <g key={path.robot}>
                     <path d={getPathCurve(path).d} fill="none" stroke={index === 0 ? '#FFD21F' : '#B9BBB2'} strokeWidth="2" strokeDasharray="7 6" />
-                    <g style={{ transform: 'translate(' + point.x + 'px,' + point.y + 'px)', transition: playing ? 'transform 1.4s linear' : 'transform 240ms ease-out' }}><RobotMarker product={path.robot} x={0} y={0} /></g>
+                    <g style={{ transform: 'translate(' + point.x + 'px,' + point.y + 'px)', transition: reduced ? 'none' : playing ? 'transform 1.4s linear' : 'transform 240ms ease-out' }}><RobotMarker product={path.robot} x={0} y={0} /></g>
                   </g>;
                 })}
                 <text x="14" y="308" fill="#B9BBB2" fontSize="10" fontFamily="monospace">── TRAJECTOIRE 1   ┅ TRAJECTOIRE 2   ▨ ZONE / OBSTACLE</text>
@@ -190,11 +203,11 @@ export function MissionSimulator({ initialSector, initialMission, incompatibleMi
                 {missionSteps.map((label, index) => <li key={label} aria-current={index === step && started ? 'step' : undefined} className={'flex min-h-11 items-center gap-3 border-l-2 px-3 py-2 text-sm ' + (index === step && started ? 'border-accent bg-elevated text-paper' : index < step && started ? 'border-line text-muted' : 'border-subtle text-muted')}><span className="font-mono text-xs">0{index + 1}</span>{label}</li>)}
               </ol>
               <div className="mt-5 flex flex-wrap gap-2" aria-label="Contrôles de la simulation">
-                {!started ? <button type="button" className="btn-primary" onClick={start}>Lancer la simulation</button> : <button type="button" className="btn-primary" onClick={togglePlayback}>{playing ? 'Pause' : step === 4 ? 'Rejouer' : 'Reprendre'}</button>}
+                {!started ? <button type="button" className="btn-primary" onClick={start}>{reduced ? 'Afficher l’état final' : 'Lancer la simulation'}</button> : <button type="button" className="btn-primary" onClick={togglePlayback}>{reduced ? 'Réafficher le résultat' : playing ? 'Pause' : step === 4 ? 'Rejouer' : 'Reprendre'}</button>}
                 <button type="button" className="btn-secondary" onClick={replay}>Replay</button>
-                <button type="button" className="btn-secondary" onClick={stop} disabled={!started || step === 4}>Arrêter</button>
+                <button type="button" className="btn-secondary" onClick={stop} disabled={!started || step === 4 || reduced}>Arrêter</button>
               </div>
-              <p className="mt-3 text-xs leading-relaxed text-muted">« Arrêter » interrompt uniquement cette animation. Aucun ordre n’est transmis à un équipement.</p>
+              <p className="mt-3 text-xs leading-relaxed text-muted">{reduced ? 'Mouvement réduit : le rapport final est affiché directement, sans animation.' : '« Arrêter » interrompt uniquement cette animation. Aucun ordre n’est transmis à un équipement.'}</p>
             </div>
           </div>
 
