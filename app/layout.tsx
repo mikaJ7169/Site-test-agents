@@ -8,10 +8,7 @@ const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? 'https://robostral-concept.e
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
-  title: {
-    default: 'Robostral — Trois robots. Une seule intelligence.',
-    template: '%s — Robostral'
-  },
+  title: { default: 'Robostral — Trois robots. Une seule intelligence.', template: '%s — Robostral' },
   description: 'Découvrez Robostral, concept fictif de flotte robotique : H1, R1 et Air, missions simulées, navigation Mistral et configurateur local sans envoi de données.',
   applicationName: 'Robostral',
   keywords: ['robotique', 'logistique', 'industrie', 'simulation', 'Mistral', 'Robostral Navigate'],
@@ -19,29 +16,16 @@ export const metadata: Metadata = {
   creator: 'Prototype Robostral',
   alternates: { canonical: '/' },
   openGraph: {
-    type: 'website',
-    locale: 'fr_FR',
-    url: '/',
-    siteName: 'Robostral',
+    type: 'website', locale: 'fr_FR', url: '/', siteName: 'Robostral',
     title: 'Robostral — Trois robots. Une seule intelligence.',
     description: 'Un concept fictif de flotte coordonnée à explorer through des missions et simulations interactives.',
     images: [{ url: '/opengraph-image', width: 1200, height: 630, alt: 'Robostral — concept de flotte robotique H1, R1 et Air' }]
   },
-  twitter: {
-    card: 'summary_large_image',
-    title: 'Robostral — Trois robots. Une seule intelligence.',
-    description: 'Prototype fictif de flotte robotique, missions simulées et configurateur local.',
-    images: ['/opengraph-image']
-  },
+  twitter: { card: 'summary_large_image', title: 'Robostral — Trois robots. Une seule intelligence.', description: 'Prototype fictif de flotte robotique, missions simulées et configurateur local.', images: ['/opengraph-image'] },
   robots: { index: true, follow: true }
 };
 
-export const viewport: Viewport = {
-  width: 'device-width',
-  initialScale: 1,
-  themeColor: '#0C0D0C',
-  colorScheme: 'dark'
-};
+export const viewport: Viewport = { width: 'device-width', initialScale: 1, themeColor: '#0C0D0C', colorScheme: 'dark' };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
@@ -51,6 +35,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <SiteHeader />
         <main id="contenu">{children}</main>
         <SiteFooter />
+        <noscript><style>{'.reveal{opacity:1!important;transform:none!important}'}</style></noscript>
       </body>
     </html>
   );
